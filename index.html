@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>なんちゃって二頭身・ソフビ化メーカー</title>
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: linear-gradient(135deg, #fff7fb, #eef6ff);
+      color: #333;
+    }
+
+    header {
+      text-align: center;
+      padding: 24px 16px 12px;
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 25px;
+    }
+
+    header p {
+      margin: 8px 0 0;
+      color: #666;
+      font-size: 14px;
+      line-height: 1.6;
+    }
+
+    .app {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 16px;
+      display: grid;
+      grid-template-columns: 370px 1fr;
+      gap: 18px;
+    }
+
+    .panel, .preview-wrap {
+      background: rgba(255, 255, 255, 0.9);
+      border-radius: 20px;
+      box-shadow: 0 12px 30px rgba(80, 80, 120, 0.13);
+    }
+
+    .panel { padding: 18px; }
+
+    .section {
+      margin-bottom: 17px;
+      padding-bottom: 15px;
+      border-bottom: 1px dashed #ddd;
+    }
+
+    .section:last-child {
+      border-bottom: none;
+      margin-bottom: 0;
+      padding-bottom: 0;
+    }
+
+    label {
+      display: block;
+      font-weight: 700;
+      font-size: 14px;
+      margin-bottom: 8px;
+    }
+
+    input[type="file"], input[type="text"], input[type="range"], select { width: 100%; }
+
+    input[type="text"], select {
+      border: 1px solid #ddd;
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 15px;
+      background: #fff;
+    }
+
+    input[type="range"] { accent-color: #ff79b0; }
+
+    .hint {
+      margin-top: 6px;
+      color: #777;
+      font-size: 12px;
+      line-height: 1.6;
+    }
+
+    .row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .btn {
+      width: 100%;
+      border: none;
+      border-radius: 14px;
+      padding: 12px 14px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .btn-primary {
+      color: #fff;
+      background: linear-gradient(135deg, #ff79b0, #7aa8ff);
+    }
+
+    .btn-secondary {
+      color: #444;
+      background: #f2f4f8;
+    }
+
+    .btn:hover { transform: translateY(-1px); }
+
+    .preview-wrap {
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 700px;
+    }
+
+    .canvas-box {
+      width: 100%;
+      max-width: 650px;
+      aspect-ratio: 1 / 1;
+      border-radius: 20px;
+      background:
+        linear-gradient(45deg, #eee 25%, transparent 25%),
+        linear-gradient(-45deg, #eee 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #eee 75%),
+        linear-gradient(-45deg, transparent 75%, #eee 75%);
+      background-size: 22px 22px;
+      background-position: 0 0, 0 11px, 11px -11px, -11px 0;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .small {
+      font-size: 12px;
+      color: #777;
+      text-align: center;
+      margin-top: 10px;
+      line-height: 1.6;
+    }
+
+    @media (max-width: 860px) {
+      .app { grid-template-columns: 1fr; }
+      .preview-wrap { min-height: auto; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>なんちゃって二頭身・ソフビ化メーカー</h1>
+    <p>画像をアップして、頭を大きく・体を小さく・ツヤを足して、ちょっと不自然だけど楽しい加工をします。</p>
+  </header>
+
+  <main class="app">
+    <section class="panel">
+      <div class="section">
+        <label>① 画像を選択</label>
+        <input id="fileInput" type="file" accept="image/*" />
+        <div class="hint">全身写真がおすすめです。顔の位置は手動調整できます。</div>
+      </div>
+
+      <div class="section row">
+        <div>
+          <label>頭の左右</label>
+          <input id="headX" type="range" min="0" max="100" value="50" />
+        </div>
+        <div>
+          <label>頭の上下</label>
+          <input id="headY" type="range" min="0" max="70" value="24" />
+        </div>
+      </div>
+
+      <div class="section row">
+        <div>
+          <label>頭の大きさ</label>
+          <input id="headSize" type="range" min="18" max="55" value="34" />
+        </div>
+        <div>
+          <label>頭を盛る</label>
+          <input id="headBoost" type="range" min="100" max="210" value="155" />
+        </div>
+      </div>
+
+      <div class="section row">
+        <div>
+          <label>体の縮小</label>
+          <input id="bodySquash" type="range" min="45" max="100" value="63" />
+        </div>
+        <div>
+          <label>全体サイズ</label>
+          <input id="mainScale" type="range" min="45" max="110" value="82" />
+        </div>
+      </div>
+
+      <div class="section row">
+        <div>
+          <label>左右位置</label>
+          <input id="posX" type="range" min="-200" max="200" value="0" />
+        </div>
+        <div>
+          <label>上下位置</label>
+          <input id="posY" type="range" min="-250" max="220" value="20" />
+        </div>
+      </div>
+
+      <div class="section row">
+        <div>
+          <label>白フチ</label>
+          <input id="outline" type="range" min="0" max="36" value="16" />
+        </div>
+        <div>
+          <label>ソフビつや</label>
+          <input id="gloss" type="range" min="0" max="100" value="55" />
+        </div>
+      </div>
+
+      <div class="section row">
+        <div>
+          <label>台座</label>
+          <select id="baseType">
+            <option value="clear">クリア台座</option>
+            <option value="pink">ピンク台座</option>
+            <option value="mint">ミント台座</option>
+            <option value="none">なし</option>
+          </select>
+        </div>
+        <div>
+          <label>背景</label>
+          <select id="bgType">
+            <option value="transparent">透明</option>
+            <option value="studio">スタジオ風</option>
+            <option value="pastel">パステル</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="section">
+        <label>文字入れ</label>
+        <input id="nameText" type="text" placeholder="例：MY OSHI" />
+      </div>
+
+      <div class="section row">
+        <button class="btn btn-secondary" id="resetBtn">リセット</button>
+        <button class="btn btn-primary" id="downloadBtn">PNG保存</button>
+      </div>
+
+      <div class="hint">
+        ※ 顔認識AIなしの簡易版です。<br>
+        でも、手動で顔位置を合わせると「なんちゃって二頭身化」ができます。
+      </div>
+    </section>
+
+    <section class="preview-wrap">
+      <div class="canvas-box">
+        <canvas id="canvas" width="1000" height="1000"></canvas>
+      </div>
+      <div class="small">まず画像を選んで、頭の位置・大きさを合わせてください。</div>
+    </section>
+  </main>
+
+  <script>
+    const canvas = document.getElementById('canvas');
+    const ctx = canvas.getContext('2d');
+
+    const ids = [
+      'fileInput','headX','headY','headSize','headBoost','bodySquash','mainScale','posX','posY',
+      'outline','gloss','baseType','bgType','nameText'
+    ];
+    const el = Object.fromEntries(ids.map(id => [id, document.getElementById(id)]));
+
+    const resetBtn = document.getElementById('resetBtn');
+    const downloadBtn = document.getElementById('downloadBtn');
+
+    let img = null;
+
+    el.fileInput.addEventListener('change', e => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        img = new Image();
+        img.onload = draw;
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    });
+
+    ids.slice(1).forEach(id => {
+      el[id].addEventListener('input', draw);
+      el[id].addEventListener('change', draw);
+    });
+
+    resetBtn.addEventListener('click', () => {
+      el.headX.value = 50;
+      el.headY.value = 24;
+      el.headSize.value = 34;
+      el.headBoost.value = 155;
+      el.bodySquash.value = 63;
+      el.mainScale.value = 82;
+      el.posX.value = 0;
+      el.posY.value = 20;
+      el.outline.value = 16;
+      el.gloss.value = 55;
+      el.baseType.value = 'clear';
+      el.bgType.value = 'transparent';
+      el.nameText.value = '';
+      draw();
+    });
+
+    downloadBtn.addEventListener('click', () => {
+      draw();
+      const a = document.createElement('a');
+      a.download = 'nanto-chibi-sofubi.png';
+      a.href = canvas.toDataURL('image/png');
+      a.click();
+    });
+
+    function draw() {
+      ctx.clearRect(0, 0, 1000, 1000);
+      drawBackground();
+      drawBase();
+
+      if (!img) {
+        drawPlaceholder();
+        drawText();
+        return;
+      }
+
+      const fit = getFitRect(img, 620 * num('mainScale') / 82, 820 * num('mainScale') / 82);
+      const baseX = 500 - fit.w / 2 + num('posX');
+      const baseY = 95 + num('posY');
+
+      const headW = fit.w * num('headSize') / 100;
+      const headH = headW * 1.18;
+      const hx = baseX + fit.w * num('headX') / 100 - headW / 2;
+      const hy = baseY + fit.h * num('headY') / 100 - headH / 2;
+
+      const bodyTop = hy + headH * 0.47;
+      const bodySrcY = img.height * (num('headY') / 100 + num('headSize') / 100 * 0.18);
+      const bodySrcH = Math.max(1, img.height - bodySrcY);
+      const bodyH = (fit.h - (bodyTop - baseY)) * num('bodySquash') / 100;
+      const bodyW = fit.w * 0.82;
+      const bodyX = 500 - bodyW / 2 + num('posX');
+      const bodyY = bodyTop + 50;
+
+      const temp = document.createElement('canvas');
+      temp.width = 1000;
+      temp.height = 1000;
+      const t = temp.getContext('2d');
+
+      t.save();
+      t.shadowColor = 'rgba(0,0,0,0.18)';
+      t.shadowBlur = 18;
+      t.shadowOffsetY = 10;
+      t.drawImage(img, 0, bodySrcY, img.width, bodySrcH, bodyX, bodyY, bodyW, bodyH);
+      t.restore();
+
+      const boostedW = headW * num('headBoost') / 100;
+      const boostedH = headH * num('headBoost') / 100;
+      const headDstX = 500 - boostedW / 2 + num('posX');
+      const headDstY = hy - (boostedH - headH) * 0.55;
+
+      t.save();
+      t.shadowColor = 'rgba(0,0,0,0.20)';
+      t.shadowBlur = 18;
+      t.shadowOffsetY = 8;
+      t.drawImage(img, hx - baseX, hy - baseY, headW, headH, headDstX, headDstY, boostedW, boostedH);
+      t.restore();
+
+      drawOutlinedCanvas(temp, num('outline'));
+      ctx.drawImage(temp, 0, 0);
+
+      drawGloss(headDstX, headDstY, boostedW, boostedH);
+      drawText();
+    }
+
+    function drawOutlinedCanvas(source, thickness) {
+      if (thickness <= 0) return;
+      ctx.save();
+      ctx.filter = 'brightness(0) invert(1)';
+      for (let a = 0; a < Math.PI * 2; a += Math.PI / 18) {
+        ctx.drawImage(source, Math.cos(a) * thickness, Math.sin(a) * thickness);
+      }
+      ctx.restore();
+    }
+
+    function drawGloss(x, y, w, h) {
+      const g = num('gloss') / 100;
+      if (g <= 0) return;
+
+      ctx.save();
+      ctx.globalAlpha = g * 0.55;
+      const grad = ctx.createLinearGradient(x, y, x + w, y + h);
+      grad.addColorStop(0, 'rgba(255,255,255,0.75)');
+      grad.addColorStop(0.35, 'rgba(255,255,255,0.12)');
+      grad.addColorStop(0.65, 'rgba(255,255,255,0.02)');
+      grad.addColorStop(1, 'rgba(255,255,255,0.45)');
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.ellipse(x + w * 0.34, y + h * 0.25, w * 0.22, h * 0.10, -0.55, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function drawBase() {
+      if (el.baseType.value === 'none') return;
+
+      let color = 'rgba(255,255,255,0.40)';
+      if (el.baseType.value === 'pink') color = 'rgba(255, 182, 213, 0.75)';
+      if (el.baseType.value === 'mint') color = 'rgba(185, 245, 225, 0.75)';
+
+      ctx.save();
+      ctx.fillStyle = color;
+      ctx.strokeStyle = 'rgba(255,255,255,0.95)';
+      ctx.lineWidth = 10;
+      ctx.shadowColor = 'rgba(0,0,0,0.16)';
+      ctx.shadowBlur = 16;
+      ctx.shadowOffsetY = 8;
+      ctx.beginPath();
+      ctx.ellipse(500, 850, 260, 70, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function drawBackground() {
+      if (el.bgType.value === 'transparent') return;
+
+      const grad = ctx.createLinearGradient(0, 0, 1000, 1000);
+      if (el.bgType.value === 'studio') {
+        grad.addColorStop(0, '#f7efe8');
+        grad.addColorStop(1, '#ddd2c8');
+      } else {
+        grad.addColorStop(0, '#fff7fb');
+        grad.addColorStop(1, '#e9f7ff');
+      }
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, 1000, 1000);
+    }
+
+    function drawText() {
+      const text = el.nameText.value.trim();
+      if (!text) return;
+      ctx.save();
+      ctx.font = 'bold 52px system-ui, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.lineWidth = 12;
+      ctx.strokeStyle = 'white';
+      ctx.fillStyle = '#555';
+      ctx.strokeText(text, 500, 925);
+      ctx.fillText(text, 500, 925);
+      ctx.restore();
+    }
+
+    function drawPlaceholder() {
+      ctx.save();
+      ctx.fillStyle = 'rgba(255,255,255,0.82)';
+      ctx.strokeStyle = 'rgba(255,121,176,0.45)';
+      ctx.lineWidth = 8;
+      roundRect(250, 290, 500, 330, 34);
+      ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#777';
+      ctx.font = 'bold 36px system-ui, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('画像を選んでください', 500, 420);
+      ctx.font = '23px system-ui, sans-serif';
+      ctx.fillText('顔位置はスライダーで調整できます', 500, 475);
+      ctx.restore();
+    }
+
+    function getFitRect(image, maxW, maxH) {
+      const r = image.width / image.height;
+      let w = maxW;
+      let h = w / r;
+      if (h > maxH) {
+        h = maxH;
+        w = h * r;
+      }
+      return { w, h };
+    }
+
+    function roundRect(x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.lineTo(x + w - r, y);
+      ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+      ctx.lineTo(x + w, y + h - r);
+      ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+      ctx.lineTo(x + r, y + h);
+      ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+      ctx.lineTo(x, y + r);
+      ctx.quadraticCurveTo(x, y, x + r, y);
+      ctx.closePath();
+    }
+
+    function num(id) { return Number(el[id].value); }
+
+    draw();
+  </script>
+</body>
+</html>
